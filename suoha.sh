@@ -101,12 +101,13 @@ detect_arch() {
 
 cleanup_legacy_processes() {
     # 停止旧版脚本遗留的独立进程，释放端口以便 suoha-panel 接管，但保留 /etc/suoha_sub_* 供自动迁移
-    pkill -f "sub_server.py" >/dev/null 2>&1 || true
+    # 使用字符类避免通过 bash -c "$(curl/wget ...)" 执行时 pkill -f 误杀自身进程
+    pkill -f "[s]ub_server\.py" >/dev/null 2>&1 || true
     if [ -f "/etc/suoha_sub_port" ]; then
         local old_port
         old_port=$(tr -d '\r\n ' < /etc/suoha_sub_port)
         if [ -n "$old_port" ]; then
-            pkill -f "http.server ${old_port}" >/dev/null 2>&1 || true
+            pkill -f "[h]ttp\.server ${old_port}" >/dev/null 2>&1 || true
         fi
     fi
 
